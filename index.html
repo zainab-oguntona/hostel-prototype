@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniHostel — Student Accommodation Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js"></script>
+</head>
+
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-icon">🏠</div>
+      Uni<span>Hostel</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-ghost" onclick="showPage('rooms')">Rooms</button>
+      <button class="btn-ghost" onclick="showPage('admin')">Admin</button>
+      <button class="btn-gold" onclick="openCheckBookingModal()">My Booking</button>
+    </div>
+  </header>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- HERO -->
+  <section class="hero" id="heroSection">
+    <div class="hero-badge">🎓 2024/2025 Academic Session</div>
+    <h1>Find Your <em>Perfect</em><br>Student Room</h1>
+    <p>Secure your hostel accommodation online. Fast, safe, and payment-protected booking for registered students.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num" id="heroTotalRooms">12</span>
+        <span class="stat-label">Total Rooms</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="heroAvailableRooms">—</span>
+        <span class="stat-label">Available Rooms</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="heroStudents">0</span>
+        <span class="stat-label">Students Placed</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- PAGE TABS -->
+    <div class="page-tabs">
+      <button class="page-tab active" id="tab-rooms" onclick="showPage('rooms')">🏠 Browse Rooms</button>
+      <button class="page-tab" id="tab-admin" onclick="showPage('admin')">⚙️ Admin</button>
+    </div>
+
+    <!-- ── ROOMS PAGE ── -->
+    <div class="page-view active" id="page-rooms">
+
+      <!-- Check Booking Bar -->
+      <div class="check-booking-section">
+        <div class="check-booking-icon">🔍</div>
+        <div class="check-booking-content">
+          <h3>Already have a booking?</h3>
+          <p>Enter your reg number to check your booking status.</p>
+        </div>
+        <div style="flex:1; min-width:220px;">
+          <div class="check-booking-form">
+            <input type="text" id="checkRegInput" placeholder="e.g. CSC/2021/001" maxlength="20">
+            <button onclick="checkExistingBooking()">Check</button>
+          </div>
+          <div class="check-result" id="checkResult"></div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="section-header">
+        <div class="section-title">Available <span>Rooms</span></div>
+        <div class="live-badge">
+          <div class="live-dot"></div> Live Updates
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterRooms('all', this)">All Rooms</button>
+        <button class="filter-btn" onclick="filterRooms('3', this)">Room of 3</button>
+        <button class="filter-btn" onclick="filterRooms('4', this)">Room of 4</button>
+        <button class="filter-btn" onclick="filterRooms('available', this)">Available Only</button>
+      </div>
+
+      <!-- Rooms Grid -->
+      <div class="rooms-grid" id="roomsGrid"></div>
+
+    </div>
+
+    <!-- ── ADMIN PAGE ── -->
+    <div class="page-view" id="page-admin">
+      <div class="admin-panel visible" id="adminPanel">
+
+        <!-- Login Form -->
+        <div class="admin-login" id="adminLogin">
+          <div class="admin-login-header">
+            <div class="admin-lock-icon">🔒</div>
+            <div class="modal-title">Admin Access</div>
+            <div class="modal-subtitle">Enter your admin credentials to continue</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-input" id="adminUser" placeholder="admin">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="adminPass" placeholder="••••••••">
+          </div>
+          <button class="btn-primary" onclick="adminLogin()">Sign In</button>
+          <p style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:12px;">Demo: admin / admin123
+          </p>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="admin-dashboard" id="adminDashboard">
+          <div class="admin-header">
+            <div class="admin-title">🏠 Admin Dashboard</div>
+            <button class="btn-ghost" style="font-size:0.82rem;" onclick="adminLogout()">Logout</button>
+          </div>
+          <div class="stats-grid" id="adminStats"></div>
+          <div class="bookings-table-wrap">
+            <div class="table-header-row">
+              <div class="table-title">All Bookings</div>
+              <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table id="bookingsTable">
+                <thead>
+                  <tr>
+                    <th>Ref #</th>
+                    <th>Student</th>
+                    <th>Reg No.</th>
+                    <th>Room</th>
+                    <th>Dept</th>
+                    <th>Level</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ───────────── BOOKING MODAL ───────────── -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <button class="modal-close" onclick="closeModal('bookingModal')">✕</button>
+
+      <!-- Step 1: Reg Check -->
+      <div class="modal-step active" id="step1">
+        <div class="step-indicator">
+          <div class="step-dot active">1</div>
+          <div class="step-line"></div>
+          <div class="step-dot">2</div>
+          <div class="step-line"></div>
+          <div class="step-dot">3</div>
+        </div>
+        <div class="modal-title">Start Booking</div>
+        <div class="modal-subtitle">Enter your matriculation number to begin.</div>
+        <div class="form-group">
+          <label class="form-label">Matriculation / Reg Number</label>
+          <input type="text" class="form-input" id="regNumInput" placeholder="e.g. CSC/2021/001" maxlength="20">
+          <div class="form-error" id="regNumError">This reg number already has an active booking.</div>
+        </div>
+        <button class="btn-primary" onclick="proceedStep1()">Continue →</button>
+      </div>
+
+      <!-- Step 2: Student Details -->
+      <div class="modal-step" id="step2">
+        <div class="step-indicator">
+          <div class="step-dot done">✓</div>
+          <div class="step-line done"></div>
+          <div class="step-dot active">2</div>
+          <div class="step-line"></div>
+          <div class="step-dot">3</div>
+        </div>
+        <div class="modal-title">Your Details</div>
+        <div class="modal-subtitle">Fill in your information accurately.</div>
+
+        <!-- Selected room chip -->
+        <div class="selected-room-chip" id="selectedRoomChip">
+          <div class="chip-icon">🏠</div>
+          <div>
+            <div class="chip-label">Selected Room</div>
+            <div class="chip-value" id="chipRoomName">—</div>
+          </div>
+          <div style="margin-left:auto; text-align:right;">
+            <div class="chip-label">Price</div>
+            <div class="chip-value" id="chipRoomPrice">—</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="studentName" placeholder="e.g. Chidi Okafor">
+          <div class="form-error" id="nameError">Please enter your full name.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <select class="form-select" id="studentDept">
+              <option value="">Select dept…</option>
+              <option>Computer Science</option>
+              <option>Electrical Engineering</option>
+              <option>Medicine & Surgery</option>
+              <option>Law</option>
+              <option>Economics</option>
+              <option>Accounting</option>
+              <option>Mechanical Engineering</option>
+              <option>Civil Engineering</option>
+              <option>Mass Communication</option>
+              <option>Business Administration</option>
+              <option>Chemistry</option>
+              <option>Physics</option>
+            </select>
+            <div class="form-error" id="deptError">Please select your department.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Level</label>
+            <select class="form-select" id="studentLevel">
+              <option value="">Level…</option>
+              <option>100</option>
+              <option>200</option>
+              <option>300</option>
+              <option>400</option>
+              <option>500</option>
+              <option>600</option>
+            </select>
+            <div class="form-error" id="levelError">Please select your level.</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-input" id="studentPhone" placeholder="e.g. 08012345678" maxlength="11">
+          <div class="form-error" id="phoneError">Enter a valid Nigerian phone number.</div>
+        </div>
+
+        <button class="btn-primary" onclick="proceedStep2()">Proceed to Payment →</button>
+        <button class="btn-secondary-link" onclick="goToStep(1)">← Back</button>
+      </div>
+
+      <!-- Step 3: Payment -->
+      <div class="modal-step" id="step3">
+        <div class="step-indicator">
+          <div class="step-dot done">✓</div>
+          <div class="step-line done"></div>
+          <div class="step-dot done">✓</div>
+          <div class="step-line done"></div>
+          <div class="step-dot active">3</div>
+        </div>
+        <div class="modal-title">Complete Payment</div>
+        <div class="modal-subtitle">Your room is not reserved until payment is confirmed.</div>
+
+        <div class="payment-summary" id="paymentSummary">
+          <div class="payment-summary-row"><span>Student</span><span id="psStuName">—</span></div>
+          <div class="payment-summary-row"><span>Reg Number</span><span id="psRegNum">—</span></div>
+          <div class="payment-summary-row"><span>Room</span><span id="psRoom">—</span></div>
+          <div class="payment-summary-row"><span>Room Type</span><span id="psType">—</span></div>
+          <div class="payment-summary-row total"><span>Total</span><span id="psAmount">—</span></div>
+        </div>
+
+        <div class="payment-logo">
+          <div class="payment-logo-icon">💳</div>
+          <div>
+            <div style="font-weight:700; color:var(--text);">Pay with Paystack</div>
+            <div style="font-size:0.75rem; color:var(--muted);">Cards · USSD · Bank Transfer · QRIS</div>
+          </div>
+          <div
+            style="margin-left:auto; font-size:0.72rem; background:#e8f5ed; color:var(--success); padding:3px 8px; border-radius:6px; font-weight:700;">
+            SECURE</div>
+        </div>
+
+        <div class="security-note">
+          🔒 Payments are 256-bit SSL encrypted. Your card details are never stored.
+        </div>
+        <div class="security-note" style="margin-top:4px;">
+          ⚠️ Do NOT close this window during payment.
+        </div>
+
+        <button class="btn-primary gold-btn" id="payNowBtn" onclick="initiatePayment()" style="margin-top:16px;">
+          Pay Now
+        </button>
+        <button class="btn-secondary-link" onclick="goToStep(2)">← Back</button>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div class="modal-step" id="step4">
+        <div class="success-screen">
+          <div class="success-icon">✅</div>
+          <div class="modal-title">Booking Confirmed!</div>
+          <div class="modal-subtitle">Your bed has been reserved. Screenshot or save your receipt.</div>
+
+          <div class="receipt-card" id="receiptCard">
+            <div class="receipt-row"><span class="receipt-key">Reference</span><span class="receipt-val receipt-ref"
+                id="rcRef">—</span></div>
+            <div class="receipt-row"><span class="receipt-key">Student</span><span class="receipt-val"
+                id="rcName">—</span></div>
+            <div class="receipt-row"><span class="receipt-key">Reg Number</span><span class="receipt-val"
+                id="rcReg">—</span></div>
+            <div class="receipt-row"><span class="receipt-key">Room</span><span class="receipt-val" id="rcRoom">—</span>
+            </div>
+            <div class="receipt-row"><span class="receipt-key">Floor / Block</span><span class="receipt-val"
+                id="rcFloor">—</span></div>
+            <div class="receipt-row"><span class="receipt-key">Amount Paid</span><span class="receipt-val"
+                id="rcAmount">—</span></div>
+            <div class="receipt-row"><span class="receipt-key">Date</span><span class="receipt-val" id="rcDate">—</span>
+            </div>
+            <div class="receipt-row"><span class="receipt-key">Status</span><span class="receipt-val"><span
+                  class="status-badge status-paid">PAID ✓</span></span></div>
+          </div>
+
+          <button class="btn-primary" onclick="closeModal('bookingModal'); resetBookingFlow();">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── CHECK BOOKING MODAL ───────────── -->
+  <div class="modal-overlay" id="checkModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <button class="modal-close" onclick="closeModal('checkModal')">✕</button>
+      <div class="modal-title">My Booking</div>
+      <div class="modal-subtitle">Your current accommodation details.</div>
+      <div class="receipt-card" id="checkReceiptCard"></div>
+      <button class="btn-primary" onclick="closeModal('checkModal')" style="margin-top:8px;">Close</button>
+    </div>
+  </div>
+
+</body>
+
+</html>
